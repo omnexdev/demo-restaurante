@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Sabor Criollo — Admin</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=Inter:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{background:#faf6ef;color:#1a1410;font-family:'Inter',sans-serif;min-height:100vh}
+header{padding:20px 6%;border-bottom:1px solid rgba(61,43,31,.12);display:flex;justify-content:space-between;align-items:center;background:#fff}
+h1{font-family:'Playfair Display';font-size:26px;font-weight:900;color:#3d2b1f}
+h1 span{color:#e85d26}
+a{color:#e85d26;text-decoration:none;font-size:13px;font-weight:600}
+main{padding:40px 6%}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:16px;margin-bottom:36px}
+.stat{background:#fff;border-radius:16px;padding:22px;box-shadow:0 4px 20px rgba(61,43,31,.06)}
+.stat .n{font-family:'Playfair Display';font-size:36px;font-weight:900;color:#e85d26}
+.stat .l{font-size:12px;letter-spacing:1.5px;color:#8a7a6a;text-transform:uppercase;margin-top:4px}
+table{width:100%;border-collapse:collapse;background:#fff;border-radius:16px;overflow:hidden;box-shadow:0 4px 20px rgba(61,43,31,.06)}
+th,td{padding:14px 16px;text-align:left;font-size:14px;border-bottom:1px solid #f0eae0}
+th{background:#3d2b1f;color:#faf6ef;font-size:11px;letter-spacing:1.5px;text-transform:uppercase}
+tr:hover td{background:#faf6ef}
+.del{background:#fde8e8;color:#c53030;border:none;padding:8px 14px;border-radius:8px;cursor:pointer;font-size:12px;font-weight:600}
+.del:hover{background:#c53030;color:#fff}
+.empty{text-align:center;color:#8a7a6a;padding:60px 20px;font-size:15px;background:#fff;border-radius:16px}
+</style>
+</head>
+<body>
+<header>
+  <h1>Sabor <span>Criollo</span> · Admin</h1>
+  <a href="index.html">← Ver sitio</a>
+</header>
+<main>
+  <div class="stats">
+    <div class="stat"><div class="n" id="total">0</div><div class="l">Pedidos</div></div>
+    <div class="stat"><div class="n" id="ingresos">C$ 0</div><div class="l">Ingresos</div></div>
+    <div class="stat"><div class="n" id="platos">0</div><div class="l">Platos vendidos</div></div>
+  </div>
+  <div id="tablaWrap"></div>
+</main>
+<script>
+function render(){
+  const pedidos = JSON.parse(localStorage.getItem('sabor_pedidos') || '[]');
+  document.getElementById('total').textContent = pedidos.length;
+  document.getElementById('ingresos').textContent = 'C$ ' + pedidos.reduce((s,p) => s + (p.total||0), 0);
+  document.getElementById('platos').textContent = pedidos.reduce((s,p) => s + (p.items||0), 0);
+  const wrap = document.getElementById('tablaWrap');
+  if(!pedidos.length){ wrap.innerHTML = '<div class="empty">Aún no hay pedidos registrados. Los pedidos enviados por WhatsApp aparecen aquí si se guardan desde el sitio.</div>'; return; }
+  let html = '<table><thead><tr><th>Fecha</th><th>Cliente</th><th>Items</th><th>Total</th><th></th></tr></thead><tbody>';
+  pedidos.slice().reverse().forEach((p,i) => {
+    html += `<tr><td>${new Date(p.fecha).toLocaleString('es-NI')}</td><td>${p.cliente||'—'}</td><td>${p.items}</td><td>C$ ${p.total}</td><td><button class="del" onclick="borrar(${pedidos.length-1-i})">Eliminar</button></td></tr>`;
+  });
+  html += '</tbody></table>';
+  wrap.innerHTML = html;
+}
+function borrar(idx){
+  if(!confirm('¿Eliminar este pedido?')) return;
+  let pedidos = JSON.parse(localStorage.getItem('sabor_pedidos') || '[]');
+  pedidos.splice(idx,1);
+  localStorage.setItem('sabor_pedidos', JSON.stringify(pedidos));
+  render();
+}
+render();
+</script>
+</body>
+</html>
